@@ -159,10 +159,12 @@ extension BigInt {
     }
     
     mutating func shiftRight(by amount: Word) {
-        magnitude.shiftRight(by: amount)
-        if sign == .minus, magnitude.isZero {
-            magnitude.load(1)
+        var m = magnitude
+        m.shiftRight(by: amount)
+        if sign == .minus, m.isZero {
+            m.load(1)
         }
+        magnitude = m
     }
     
     public static func &<<(left: BigInt, right: BigInt) -> BigInt {
