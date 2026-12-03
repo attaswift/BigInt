@@ -222,6 +222,24 @@ import Foundation
         #expect(BigInt(1).sign == .plus)
     }
 
+    @Test func zeroIsNeverNegative() {
+        var a = BigInt(0)
+        a.sign = .minus
+        #expect(a.sign == .plus)
+        #expect(a == BigInt(0))
+
+        var b = BigInt(-5)
+        b.magnitude = 0
+        #expect(b.sign == .plus)
+        #expect(b == BigInt(0))
+        #expect(b.isZero)
+
+        var c = BigInt(-5)
+        c.magnitude = 7
+        #expect(c.sign == .minus)
+        #expect(c == BigInt(-7))
+    }
+
     @Test func bitWidth() {
         #expect(BigInt(0).bitWidth == 0)
         #expect(BigInt(1).bitWidth == 2)
