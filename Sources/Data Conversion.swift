@@ -6,7 +6,9 @@
 //  Copyright © 2016-2017 Károly Lőrentey.
 //
 
-#if canImport(Foundation)
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#elseif canImport(Foundation)
 import Foundation
 #endif
 
@@ -73,7 +75,7 @@ extension BigUInt {
         return UnsafeRawBufferPointer(start: buffer.baseAddress, count: byteCount)
     }
 
-    #if canImport(Foundation)
+    #if canImport(FoundationEssentials) || canImport(Foundation)
     /// Initializes an integer from the bits stored inside a piece of `Data`.
     /// The data is assumed to be in network (big-endian) byte order.
     public init(_ data: Data) {
@@ -141,7 +143,7 @@ extension BigInt {
         return UnsafeRawBufferPointer(start: newBuffer.baseAddress, count: newBuffer.count)
     }
 
-    #if canImport(Foundation)
+    #if canImport(FoundationEssentials) || canImport(Foundation)
     /// Initializes an integer from the bits stored inside a piece of `Data`.
     /// The data is assumed to be in network (big-endian) byte order with a first
     /// byte to represent the sign (0 for positive, 1 for negative)

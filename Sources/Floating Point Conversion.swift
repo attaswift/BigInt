@@ -6,7 +6,9 @@
 //  Copyright © 2016-2017 Károly Lőrentey.
 //
 
-#if canImport(Foundation)
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#elseif canImport(Foundation)
 import Foundation
 #endif
 
@@ -27,7 +29,7 @@ extension BigUInt {
         self.init(exactly: source.rounded(.towardZero))!
     }
 
-    #if canImport(Foundation)
+    #if canImport(FoundationEssentials) || canImport(Foundation)
     public init?(exactly source: Decimal) {
         guard source.exponent >= 0 else { return nil }
         self.init(commonDecimal: source)
@@ -38,34 +40,34 @@ extension BigUInt {
     }
 
     private init?(commonDecimal source: Decimal) {
-        var integer = source
-        if source.exponent < 0 {
-            var source = source
-            NSDecimalRound(&integer, &source, 0, .down)
-        }
-
-        guard !integer.isZero else { self = 0; return }
-        guard integer.isFinite else { return nil }
-        guard integer.sign == .plus else { return nil }
-        assert(integer.floatingPointClass == .positiveNormal)
+        guard !source.isZero else { self = 0; return }
+        guard source.isFinite else { return nil }
+        guard source.sign == .plus else { return nil }
+        assert(source.floatingPointClass == .positiveNormal)
 
         #if os(Linux) || os(Android) || os(Windows) || os(WASI)
         // `Decimal._mantissa` has an internal access level on linux, and it might get
         // deprecated in the future, so keeping the string implementation around for now.
-        let significand = BigUInt("\(integer.significand)")!
+        let significand = BigUInt("\(source.significand)")!
         #else
         let significand = {
             var start = BigUInt(0)
-            for (place, value) in integer.significand.mantissaParts.enumerated() {
+            for (place, value) in source.significand.mantissaParts.enumerated() {
                 guard value > 0 else { continue }
                 start += (1 << (place * 16)) * BigUInt(value)
             }
             return start
         }()
         #endif
-        let exponent = BigUInt(10).power(integer.exponent)
 
-        self = significand * exponent
+        // `source` is `significand * 10^exponent`. A negative exponent is applied by integer
+        // division, which truncates the fraction, so `NSDecimalRound` isn't needed. It is only
+        // in Foundation, and a module importing FoundationEssentials can't call it.
+        if source.exponent >= 0 {
+            self = significand * BigUInt(10).power(source.exponent)
+        } else {
+            self = significand / BigUInt(10).power(-source.exponent)
+        }
     }
     #endif
 }
@@ -81,7 +83,7 @@ extension BigInt {
         self.init(exactly: source.rounded(.towardZero))!
     }
 
-    #if canImport(Foundation)
+    #if canImport(FoundationEssentials) || canImport(Foundation)
     public init?(exactly source: Decimal) {
         guard let magnitude = BigUInt(exactly: source.magnitude) else { return nil }
         let sign = BigInt.Sign(source.sign)
@@ -138,7 +140,7 @@ extension BigInt.Sign {
     }
 }
 
-#if canImport(Foundation)
+#if canImport(FoundationEssentials) || canImport(Foundation)
 public extension Decimal {
     init(_ value: BigUInt) {
         guard
@@ -163,7 +165,7 @@ public extension Decimal {
 }
 #endif
 
-#if canImport(Foundation) && !(os(Linux) || os(Android) || os(Windows) || os(WASI))
+#if (canImport(FoundationEssentials) || canImport(Foundation)) && !(os(Linux) || os(Android) || os(Windows) || os(WASI))
 private extension Decimal {
     var mantissaParts: [UInt16] {
         [
