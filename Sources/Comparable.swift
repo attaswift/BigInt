@@ -6,12 +6,14 @@
 //  Copyright © 2016-2017 Károly Lőrentey.
 //
 
-#if canImport(Foundation)
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#elseif canImport(Foundation)
 import Foundation
 #endif
 
 extension BigUInt: Comparable {
-    #if !canImport(Foundation)
+    #if !canImport(FoundationEssentials) && !canImport(Foundation)
     public enum ComparisonResult: Sendable, Comparable, Hashable {
         case orderedDescending
         case orderedSame
