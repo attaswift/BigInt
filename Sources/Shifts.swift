@@ -159,9 +159,14 @@ extension BigInt {
     }
     
     mutating func shiftRight(by amount: Word) {
+        let isNegative = (sign == .minus)
         magnitude.shiftRight(by: amount)
-        if sign == .minus, magnitude.isZero {
-            magnitude.load(1)
+        if isNegative, magnitude.isZero {
+            // Arithmetic right shift of a negative value rounds towards negative
+            // infinity, so it can never reach zero: the result is -1. Rebuild the
+            // value rather than mutating `magnitude` in place, because zeroing the
+            // magnitude normalizes the sign back to `.plus`.
+            self = BigInt(sign: .minus, magnitude: 1)
         }
     }
     

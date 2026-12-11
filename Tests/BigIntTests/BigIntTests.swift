@@ -26,6 +26,26 @@ import Foundation
         #expect(BigInt(words: [0, 1]).signum() == 1)
     }
 
+    @Test func zeroIsAlwaysPositive() {
+        // Setting the sign of a zero must not create a "negative zero".
+        var viaSign = BigInt(0)
+        viaSign.sign = .minus
+        #expect(viaSign.sign == .plus)
+        #expect(viaSign.isZero)
+        #expect(viaSign == BigInt(0))
+        #expect(!(viaSign < BigInt(0)))
+        #expect(viaSign.hashValue == BigInt(0).hashValue)
+
+        // Clearing the magnitude of a negative value must also normalize it.
+        var viaMagnitude = BigInt(-5)
+        viaMagnitude.magnitude = 0
+        #expect(viaMagnitude.sign == .plus)
+        #expect(viaMagnitude == BigInt(0))
+
+        // `-0` as a literal already normalizes; make sure it still matches.
+        #expect((-0 as BigInt) == viaSign)
+    }
+
     @Test func init_() {
         #expect(BigInt().sign == .plus)
         #expect(BigInt().magnitude == 0)
