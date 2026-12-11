@@ -42,10 +42,22 @@ public struct BigInt: SignedInteger, Sendable {
     }
 
     /// The absolute value of this integer.
-    public var magnitude: BigUInt
+    public var magnitude: BigUInt {
+        didSet {
+            // Zero is always positive. A negative zero would violate this
+            // invariant and break equality, ordering and hashing (for example
+            // `-0 == 0` would be false and `-0 < 0` would be true).
+            if sign == .minus && magnitude.isZero { sign = .plus }
+        }
+    }
 
     /// True iff the value of this integer is negative.
-    public var sign: Sign
+    public var sign: Sign {
+        didSet {
+            // Keep zero positive; see the note on `magnitude`'s observer.
+            if sign == .minus && magnitude.isZero { sign = .plus }
+        }
+    }
 
     /// Initializes a new big integer with the provided absolute number and sign flag.
     public init(sign: Sign, magnitude: BigUInt) {
