@@ -80,13 +80,14 @@ struct BigIntPropertyTests {
     }
   }
 
-//  func test_bitWidth_negativePowersOf2() {
-//    for (int, power, expected) in BitWidthTestCases.negativePowersOf2 {
-//      let bigInt = BigInt(int)
-//      XCTAssertEqual(bigInt.bitWidth, expected, "for \(int) (2^\(power))")
-//    }
-//  }
-//
+  @Test
+  func bitWidth_negativePowersOf2() {
+    for (int, power, expected) in BitWidthTestCases.negativePowersOf2 {
+      let bigInt = BigInt(int)
+      #expect(bigInt.bitWidth == expected, "for \(int) (2^\(power))")
+    }
+  }
+
 //  func test_bitWidth_smiTestCases() {
 //    for (value, expected) in BitWidthTestCases.smi {
 //      let bigInt = BigInt(value)
@@ -113,23 +114,24 @@ struct BigIntPropertyTests {
     }
   }
 
-//  func test_bitWidth_multipleWords_negativePowersOf2() {
-//    let correction = BitWidthTestCases.negativePowersOf2Correction
-//
-//    for zeroWordCount in [1, 2] {
-//      let zeroWords = [Word](repeating: 0, count: zeroWordCount)
-//      let zeroWordsBitWidth = zeroWordCount * Word.bitWidth
-//
-//      for (power, value) in allPositivePowersOf2(type: Word.self) {
-//        let words = zeroWords + [value]
-//        let heap = BigIntPrototype(isNegative: true, words: words)
-//        let bigInt = heap.create()
-//
-//        let expected = power + correction + zeroWordsBitWidth
-//        XCTAssertEqual(bigInt.bitWidth, expected, "\(heap)")
-//      }
-//    }
-//  }
+  @Test
+  func bitWidth_multipleWords_negativePowersOf2() {
+    let correction = BitWidthTestCases.negativePowersOf2Correction
+
+    for zeroWordCount in [1, 2] {
+      let zeroWords = [Word](repeating: 0, count: zeroWordCount)
+      let zeroWordsBitWidth = zeroWordCount * Word.bitWidth
+
+      for (power, value) in allPositivePowersOf2(type: Word.self) {
+        let words = zeroWords + [value]
+        let heap = BigIntPrototype(isNegative: true, words: words)
+        let bigInt = heap.create()
+
+        let expected = power + correction + zeroWordsBitWidth
+        #expect(bigInt.bitWidth == expected, "\(heap)")
+      }
+    }
+  }
 
   // MARK: - Trailing zero bit count
 
