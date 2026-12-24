@@ -77,7 +77,12 @@ extension BigUInt {
 extension BigInt {
     public var bitWidth: Int {
         guard !magnitude.isZero else { return 0 }
-        return magnitude.bitWidth + 1
+        let magnitudeWidth = magnitude.bitWidth
+        // In two's complement, -2^n fits in n + 1 bits (e.g. Int8.min), so it needs no extra sign bit.
+        if sign == .minus && magnitude.trailingZeroBitCount == magnitudeWidth - 1 {
+            return magnitudeWidth
+        }
+        return magnitudeWidth + 1
     }
 
     public var trailingZeroBitCount: Int {
